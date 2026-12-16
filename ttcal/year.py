@@ -1,5 +1,4 @@
-"""
-Year class.
+"""Year class.
 """
 from __future__ import annotations
 from typing import Optional, List, Tuple, Iterator, Any
@@ -24,6 +23,7 @@ class Year:  # pylint:disable=too-many-public-methods
         super().__init__()
         if year is None:
             year = datetime.date.today().year
+
         self.year = year
         self.months = [Month(year, i + 1) for i in range(12)]
 
@@ -48,9 +48,11 @@ class Year:  # pylint:disable=too-many-public-methods
         """
         if isinstance(other, int):
             return self.year < other
+
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) < 0
 
     def __le__(self, other: Any) -> bool:
@@ -58,9 +60,11 @@ class Year:  # pylint:disable=too-many-public-methods
         """
         if isinstance(other, int):
             return self.year <= other
+
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) <= 0
 
     def __eq__(self, other: Any) -> bool:
@@ -68,9 +72,11 @@ class Year:  # pylint:disable=too-many-public-methods
         """
         if isinstance(other, int):
             return self.year == other
+
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) == 0
 
     def __ne__(self, other: Any) -> bool:
@@ -83,9 +89,11 @@ class Year:  # pylint:disable=too-many-public-methods
         """
         if isinstance(other, int):
             return self.year > other
+
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) > 0
 
     def __ge__(self, other: Any) -> bool:
@@ -93,9 +101,11 @@ class Year:  # pylint:disable=too-many-public-methods
         """
         if isinstance(other, int):
             return self.year >= other
+
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) >= 0
 
     def timetuple(self) -> datetime.datetime:
@@ -109,8 +119,7 @@ class Year:  # pylint:disable=too-many-public-methods
         """Return a tuple of datetimes that is convenient for sql
            `between` queries.
         """
-        return (self.first.datetime(),
-                (self.last + 1).datetime() - datetime.timedelta(seconds=1))
+        return (self.first.datetime(), (self.last + 1).datetime() - datetime.timedelta(seconds=1))
 
     @property
     def middle(self) -> Day:
@@ -166,6 +175,7 @@ class Year:  # pylint:disable=too-many-public-methods
     def marked_days(self) -> Iterator[Day]:
         """Yield all 'marked' days in year.
         """
+
         for m in self.months:
             yield from m.marked_days()
 
@@ -323,6 +333,7 @@ class Year:  # pylint:disable=too-many-public-methods
     def dayiter(self) -> Iterator[Day]:
         """Yield all days in all months in year.
         """
+
         for m in self.months:
             yield from m.days()
 
@@ -384,9 +395,11 @@ class Year:  # pylint:disable=too-many-public-methods
         """Add a 'mark' to a series (period) of days in year.
         """
         d = p.first
+
         while d != p.last:
             self.mark(d, value)
             d += 1
+
         self.mark(p.last, value)
 
     def mark(self, d: Day, value: str = 'mark') -> None:
@@ -400,6 +413,7 @@ class Year:  # pylint:disable=too-many-public-methods
     def _format(self, fmtchars: List[str]) -> Iterator[str]:
         """Internal formatting helper method.
         """
+
         # http://blog.tkbe.org/archive/date-filter-cheat-sheet/
         for ch in fmtchars:
             if ch == 'y':
@@ -414,6 +428,7 @@ class Year:  # pylint:disable=too-many-public-methods
         """
         if fmt is None:
             fmt = "Y"
+
         tmp = list(self._format(list(fmt)))
         return ''.join(tmp)
 

@@ -1,5 +1,4 @@
-"""
-quarter class.
+"""quarter class.
 """
 from __future__ import annotations
 from typing import Optional, List, Tuple, Iterator, Any
@@ -28,11 +27,13 @@ class Quarter:  # pylint:disable=too-many-public-methods
         # if quarter is None:
         if year is None:
             year = datetime.date.today().year
+
         if quarter is None:
             quarter = 1
+
         self.year = year
         self.quarter = quarter
-        self.months = Year(year).quarters()[self.quarter-1]
+        self.months = Year(year).quarters()[self.quarter - 1]
 
     def __int__(self) -> int:
         """Convert Quarter to integer representation.
@@ -71,9 +72,11 @@ class Quarter:  # pylint:disable=too-many-public-methods
         """
         if isinstance(other, int):
             return self.quarter == other
+
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) == 0
 
     def __ne__(self, other: Any) -> bool:
@@ -110,20 +113,19 @@ class Quarter:  # pylint:disable=too-many-public-methods
         """
         # The negative indexing here is due to the fact that the
         # first quarter is list element 0 and so on.
-        return self.Year.quarters()[self.quarter-1][0].first
+        return self.Year.quarters()[self.quarter - 1][0].first
 
     @property
     def last(self) -> Day:
         """Return the last day of the quarter.
         """
-        return self.Year.quarters()[self.quarter-1][2].last
+        return self.Year.quarters()[self.quarter - 1][2].last
 
     def between_tuple(self) -> Tuple[datetime.datetime, datetime.datetime]:  # pylint:disable=E0213
         """Return a tuple of datetimes that is convenient for sql
            `between` queries.
         """
-        return (self.first.datetime(),
-                (self.last + 1).datetime() - datetime.timedelta(seconds=1))
+        return (self.first.datetime(), (self.last + 1).datetime() - datetime.timedelta(seconds=1))
 
     @property
     def Year(self) -> Year:
@@ -221,12 +223,14 @@ class Quarter:  # pylint:disable=too-many-public-methods
     def dayiter(self) -> Iterator[Day]:
         """Yield all days in all months in quarter.
         """
+
         for m in self.months:
             yield from m.days()
 
     def _format(self, fmtchars: List[str]) -> Iterator[str]:
         """Internal formatting helper method.
         """
+
         # http://blog.tkbe.org/archive/date-filter-cheat-sheet/
         for ch in fmtchars:
             if ch == 'q':
@@ -242,5 +246,6 @@ class Quarter:  # pylint:disable=too-many-public-methods
         """
         if fmt is None:
             fmt = "Q"
+
         tmp = list(self._format(list(fmt)))
         return ''.join(tmp)

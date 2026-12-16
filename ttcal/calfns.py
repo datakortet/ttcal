@@ -1,5 +1,4 @@
-"""
-Misc. calendar functions.
+"""Misc. calendar functions.
 """
 from __future__ import annotations
 from typing import Iterator, List, Tuple, Union, Any
@@ -17,6 +16,7 @@ def chop(it: Iterator, n: int) -> Iterator[List]:
        Yields:
            Lists of n elements from the iterator.
     """
+
     while 1:
         s = list(islice(it, n))
         if not s:
@@ -44,9 +44,9 @@ def isoweek(year: int, week: int) -> Iterator[datetime.date]:
     day1 = wk1date.toordinal() - weekday
 
     # first day in week
-    start = day1 + (week-1) * 7
+    start = day1 + (week - 1) * 7
     # one past last day in week
-    stop = day1 + week*7
+    stop = day1 + week * 7
 
     for n in range(start, stop):
         yield datetime.date.fromordinal(n)
@@ -64,16 +64,22 @@ def rangetuple(x: Any) -> Union[Tuple[datetime.datetime, datetime.datetime], Any
     """
     if hasattr(x, 'rangetuple'):
         return x.rangetuple()
+
     if isinstance(x, datetime.date):
-        return (datetime.datetime.combine(x, datetime.time()),
-                datetime.datetime.combine(
-                    datetime.date.fromordinal(1 + x.toordinal()),
-                    datetime.time()))
+        return (
+            datetime.datetime.combine(x, datetime.time()),
+            datetime.datetime.combine(
+                datetime.date.fromordinal(1 + x.toordinal()), datetime.time()
+            ),
+        )
+
     return x
 
 
-def rangecmp(interval_a: Tuple[datetime.datetime, datetime.datetime],
-             interval_b: Tuple[datetime.datetime, datetime.datetime]) -> int:
+def rangecmp(
+    interval_a: Tuple[datetime.datetime, datetime.datetime],
+    interval_b: Tuple[datetime.datetime, datetime.datetime],
+) -> int:
     """Compare half-open intervals [a, b) and [c, d).
 
        Two intervals compare equal if there is any overlap.
@@ -91,16 +97,21 @@ def rangecmp(interval_a: Tuple[datetime.datetime, datetime.datetime],
     (c, d) = interval_b
     if (a, b) == (c, d):
         return 0
+
     if (a, b) > (c, d):
         return -rangecmp((c, d), (a, b))
 
     if c < b < d:
         return 0
+
     if a < c < b:
         return 0
+
     if b <= c:
         return -1
+
     # the next if can never be reached, but kept for completeness.
     if b > c:  # pragma: nocover
         return 1
+
     raise ValueError(a, b, c, d)  # pragma: no cover

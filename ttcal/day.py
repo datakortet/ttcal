@@ -1,5 +1,4 @@
-"""
-Date (single day) operations.
+"""Date (single day) operations.
 """
 import calendar
 import datetime
@@ -19,18 +18,21 @@ class fstr(str):
           >>> _, year, _ = r.split(1,5)
           >>> year
           '2008'
-
     """
+
     def _validate_indexes(self, *ndxs: Tuple[int]) -> Tuple[int]:
         """Return indexes that are valid for this string, in order.
         """
         ndxs = sorted(set(ndxs))
         if not ndxs:
             return []
+
         if ndxs and ndxs[0] == 0:
             ndxs = ndxs[1:]
+
         while ndxs and ndxs[-1] > len(self):
             ndxs = ndxs[:-1]
+
         return ndxs
 
     def split(self, *ndxs: Tuple[int]) -> List[str]:
@@ -40,9 +42,11 @@ class fstr(str):
 
         res = []
         b = 0
+
         while ndxs:
             a, b, ndxs = b, ndxs[0], ndxs[1:]
             res.append(self[a:b])
+
         res.append(self[b:])
 
         return res
@@ -52,9 +56,12 @@ class fstr(str):
         ndxs = [n for n in ndxs if n > 0]
         if not ndxs:
             return strings[0] if strings else ''
+
         res = ''
+
         for s, n in zip(strings, ndxs):
             res += s[:n]
+
         res += strings[-1]
         return res
 
@@ -120,13 +127,13 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
                dd/mm/yyyy, ...
                dd.mm.yyyy, ...
                ddmmyyyy
-
         """
         if not strval or not strval.strip():
             # strval is None or contains only spaces
             return None
 
-        datere = re.compile(r"""
+        datere = re.compile(
+            r"""
             (?:\s*)
             (?P<isodate>
               (?P<iso_yr>[12]\d{3})
@@ -155,33 +162,32 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
               (?P=two_sep)
               (?P<two_yr>[1-9]\d))
             (?:\s*)
-        """, re.VERBOSE)
+        """,
+            re.VERBOSE,
+        )
         m = datere.match(strval)
         if not m:
             raise ValueError(f"Cannot parse {strval!r} as date.")
+
         prefix = ''
 
         g = m.groupdict()
         if g['isodate']:
             prefix = 'iso'
-
         elif g['dmy']:
             prefix = 'dmy'
-
         elif g['nsp']:
             prefix = 'nsp'
-
         elif g['isonsp']:
             prefix = 'isonsp'
-
         elif g['two']:
             prefix = 'two'
 
-        day, month, year = (int(g[f'{prefix}_{val}'])
-                            for val in ['day', 'mnth', 'yr'])
+        day, month, year = (int(g[f'{prefix}_{val}']) for val in ['day', 'mnth', 'yr'])
 
         if year < 13:
             raise ValueError(f"Cannot parse {strval!r} as date.")
+
         if year < 100:
             year += 2000
 
@@ -221,6 +227,7 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
         """
         if length is None:
             return Day.day_name[daynum]
+
         return Day.day_name[daynum][:length]
 
     def range(self):
@@ -238,8 +245,7 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
         """Return a tuple of datetimes that is convenient for sql
            `between` queries.
         """
-        return (self.first.datetime(),
-                (self.last + 1).datetime() - datetime.timedelta(seconds=1))
+        return (self.first.datetime(), (self.last + 1).datetime() - datetime.timedelta(seconds=1))
 
     @property
     def middle(self):
@@ -273,8 +279,7 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
 
            Returns: A datetime.datetime object for this day at the specified time.
         """
-        return datetime.datetime(self.year, self.month, self.day,
-                                 hour, minute, second)
+        return datetime.datetime(self.year, self.month, self.day, hour, minute, second)
 
     def date(self):
         """Explicitly convert to datetime.date.
@@ -301,6 +306,7 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
         """
         if isinstance(n, Period):
             return n.add_to_day(Day, self)
+
         return Day.fromordinal(self.toordinal() + n)
 
     # make first and last properties, because
@@ -341,15 +347,17 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
         """
         if isinstance(x, Day):
             return self.toordinal() - x.toordinal()
+
         if isinstance(x, Period):
             return x.sub_from_day(Day, self)
+
         if isinstance(x, Duration):
             return Day.fromordinal(self.toordinal() - x.days)
+
         if isinstance(x, int):
             return Day.fromordinal(self.toordinal() - x)
 
-        raise ValueError(
-            f'Wrong operands for subtraction: {type(self)} and {type(x)}')
+        raise ValueError(f'Wrong operands for subtraction: {type(self)} and {type(x)}')
 
     @property
     def dayname(self):
@@ -406,12 +414,15 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
         res = set()
         if self.today and (self.membermonth == self.month):
             res.add('today')
+
         if self.in_month:
             res.add('month')
         else:
             res.add('noday')
+
         if self.weekend:
             res.add('weekend')
+
         if hasattr(self, 'mark'):
             res.add(self.mark)
 
@@ -460,12 +471,14 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
         """
         if not hasattr(other, 'year'):
             return None
+
         if self.year == other.year:
             if self.month == other.month:
                 if self.day == other.day:
                     return 'day'
                 return 'month'
             return 'year'
+
         return None
 
     def _format(self, fmtchars):
@@ -493,6 +506,7 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
             'z': lambda: str(int(self) - int(Day(self.year, 1, 1))),
         }
         ch = ""
+
         for ch in fmtchars:
             yield simplefmt.get(ch, lambda ch=ch: ch)()
 
@@ -509,6 +523,7 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
             # pylint:disable=C0301
             # https://docs.djangoproject.com/en/dev/ref/settings/#std:setting-DATE_FORMAT
             fmt = "N j, Y"
+
         tmp = list(self._format(list(fmt)))
         return ''.join(tmp)
 
@@ -526,6 +541,7 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) < 0
 
     def __le__(self, other):
@@ -534,6 +550,7 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) <= 0
 
     def __eq__(self, other):
@@ -542,6 +559,7 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) == 0
 
     def __gt__(self, other):
@@ -550,6 +568,7 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) > 0
 
     def __ge__(self, other):
@@ -558,6 +577,7 @@ class Day(datetime.date):  # pylint:disable=too-many-public-methods
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) >= 0
 
 
@@ -567,6 +587,7 @@ class Today(Day):
        Always represents the current date regardless of construction arguments.
        Has a special 'today' attribute set to True for template checking.
     """
+
     def __new__(cls, *args, **kw):
         """Create a Today instance for the current date.
 
@@ -587,6 +608,7 @@ class Days(list):
        Represents a range of consecutive days as a list, with convenience
        methods for accessing first/last days and range operations.
     """
+
     def __init__(self, start, end, start_week=False):
         """Initialize a Days object with a range of days.
 
@@ -598,6 +620,7 @@ class Days(list):
         super().__init__()
         if start > end:
             raise ValueError(f'start ({start}) must be <= end ({end})')
+
         if start_week:
             start = start - start.weekday  # set to monday
 
@@ -625,8 +648,7 @@ class Days(list):
         """Return a tuple of datetimes that is convenient for sql
            `between` queries.
         """
-        return (self.first.datetime(),
-                (self.last + 1).datetime() - datetime.timedelta(seconds=1))
+        return (self.first.datetime(), (self.last + 1).datetime() - datetime.timedelta(seconds=1))
 
     @property
     def middle(self):

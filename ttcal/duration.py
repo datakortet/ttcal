@@ -1,5 +1,4 @@
-"""
-Extension of datetime.timedelta.
+"""Extension of datetime.timedelta.
 """
 import datetime
 import re
@@ -9,6 +8,7 @@ class Period:
     """A semantic time period which doesn't need to be of fixed duration,
        e.g. a month or a year.
     """
+
     def __init__(self, years=0, months=0):
         """Initialize a Period object.
 
@@ -16,7 +16,7 @@ class Period:
                years: Number of years.
                months: Number of months.
         """
-        self.months = months + 12*years
+        self.months = months + 12 * years
 
     def add_to_day(self, cls, d):
         """Add this period to a day, returning a new day.
@@ -35,6 +35,7 @@ class Period:
         """
         if self.months >= 12:
             return f"Period({self.months//12} years, {self.months % 12} months)"
+
         return f"Period({self.months} months)"
 
     def __add__(self, other):
@@ -71,6 +72,7 @@ class Period:
 class Duration(datetime.timedelta):
     """A fixed duration of time.
     """
+
     @classmethod
     def sum(cls, sequence, start=None):
         """Return the sum of a sequence of Duration objects.
@@ -81,9 +83,12 @@ class Duration(datetime.timedelta):
         """
         if start is None:
             start = cls(0)
+
         res = start
+
         for item in sequence:
             res += item
+
         return res
 
     @classmethod
@@ -98,7 +103,8 @@ class Duration(datetime.timedelta):
         if not txt:
             return None
 
-        time_matcher = re.compile(r"""
+        time_matcher = re.compile(
+            r"""
             (?:
                 (?P<negation>-)
             )?
@@ -116,14 +122,18 @@ class Duration(datetime.timedelta):
                 (?::(?P<seconds>\d+)
                 (?:\.(?P<microseconds>\d+))?)?
             )?
-            """, re.VERBOSE)
+            """,
+            re.VERBOSE,
+        )
         time_matches = time_matcher.match(txt)
         if raise_on_error and not time_matches:
             raise ValueError(f"Couldn't parse {txt} as a duration.")
+
         if raise_on_error and time_matches.span()[1] != len(txt):
             span_end = time_matches.span()[1]
             remaining = txt[span_end:]
             raise ValueError(f"Remaining text: {remaining} could not be parsed as a duration.")
+
         time_groups = time_matches.groupdict()
         keys = list(time_groups.keys())
 
@@ -135,12 +145,15 @@ class Duration(datetime.timedelta):
 
         for key in keys:
             time_groups[key] = int(time_groups[key]) if time_groups[key] else 0
+
         time_groups["days"] = time_groups["days"] + (time_groups["weeks"] * 7)
 
-        res = cls(days=time_groups["days"],
-                  hours=time_groups["hours"],
-                  minutes=time_groups["minutes"],
-                  seconds=time_groups["seconds"])
+        res = cls(
+            days=time_groups["days"],
+            hours=time_groups["hours"],
+            minutes=time_groups["minutes"],
+            seconds=time_groups["seconds"],
+        )
 
         return res * scale
 
@@ -162,7 +175,6 @@ class Duration(datetime.timedelta):
             hours = 0
             minutes = 0
             seconds = args[0].seconds
-
         else:
             years = kw.get('years', 0)
             days = kw.get('days', 0)
@@ -171,12 +183,10 @@ class Duration(datetime.timedelta):
             seconds = kw.get('seconds', 0)
 
         # an average year is 365.2425 days..
-        leap_days = int(365.2425*years - 365*years)
-        obj = super().__new__(cls,
-                              days=days + years*365,
-                              hours=hours + leap_days,
-                              minutes=minutes,
-                              seconds=seconds)
+        leap_days = int(365.2425 * years - 365 * years)
+        obj = super().__new__(
+            cls, days=days + years * 365, hours=hours + leap_days, minutes=minutes, seconds=seconds
+        )
         return obj
 
     def __repr__(self):
@@ -275,19 +285,25 @@ class Duration(datetime.timedelta):
         """
         if hasattr(other, '__rlt__'):
             return other.__rlt__(self)
+
         if isinstance(other, datetime.timedelta):
             return super().__lt__(other)
+
         if hasattr(other, 'toint'):
             return self.toint() < other.toint()
+
         return False
 
     def __le__(self, other):
         if hasattr(other, '__rle__'):
             return other.__rle__(self)
+
         if isinstance(other, datetime.timedelta):
             return super().__le__(other)
+
         if hasattr(other, 'toint'):
             return self.toint() <= other.toint()
+
         return False
 
     def __gt__(self, other):
@@ -295,12 +311,16 @@ class Duration(datetime.timedelta):
         """
         if hasattr(other, '__rgt__'):
             return other.__rgt__(self)
+
         if isinstance(other, datetime.timedelta):
             return super().__gt__(other)
+
         if isinstance(other, int):
             return self.toint() > other
+
         if hasattr(other, 'toint'):
             return self.toint() > other.toint()
+
         return False
 
     def __ge__(self, other):
@@ -308,10 +328,13 @@ class Duration(datetime.timedelta):
         """
         if hasattr(other, '__rge__'):
             return other.__rge__(self)
+
         if isinstance(other, datetime.timedelta):
             return super().__ge__(other)
+
         if hasattr(other, 'toint'):
             return self.toint() >= other.toint()
+
         return False
 
     def __mul__(self, other):
@@ -337,6 +360,7 @@ class Duration(datetime.timedelta):
                 return int(float(self.toint()) / float(other.toint()))
             except ZeroDivisionError:
                 return 0
+
         return Duration(super().__truediv__(other))
 
     # def __rsub__(self, other):

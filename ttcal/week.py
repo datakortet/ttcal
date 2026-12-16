@@ -1,5 +1,4 @@
-"""
-Week class.
+"""Week class.
 """
 from __future__ import annotations
 from typing import Optional, List, Tuple, Iterator, Any, Union
@@ -25,8 +24,7 @@ class Week:
         """Return a tuple of datetimes that is convenient for sql
            `between` queries.
         """
-        return (self.first.datetime(),
-                (self.last + 1).datetime() - datetime.timedelta(seconds=1))
+        return (self.first.datetime(), (self.last + 1).datetime() - datetime.timedelta(seconds=1))
 
     @property
     def middle(self) -> Day:
@@ -65,8 +63,10 @@ class Week:
         """
         if n is None and year is None:
             year, n = datetime.date.today().isocalendar()[:2]
+
         if year is None:
             year = datetime.date.today().year
+
         days = list(isoweek(year, n))
         month = days[0].month  # quite arbitrary
         return cls(days, month)
@@ -134,6 +134,7 @@ class Week:
     def until_today(self) -> Iterator[Day]:
         """Yield all days in week that are in the past.
         """
+
         for d in self.days:
             if d.today:
                 break
@@ -156,6 +157,7 @@ class Week:
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) < 0
 
     def __le__(self, other: Any) -> bool:
@@ -164,6 +166,7 @@ class Week:
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) <= 0
 
     def __eq__(self, other: Any) -> bool:
@@ -172,6 +175,7 @@ class Week:
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) == 0
 
     def __ne__(self, other: Any) -> bool:
@@ -185,6 +189,7 @@ class Week:
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) > 0
 
     def __ge__(self, other: Any) -> bool:
@@ -193,6 +198,7 @@ class Week:
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) >= 0
 
     # def __eq__(self, other):

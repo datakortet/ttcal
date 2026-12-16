@@ -1,5 +1,4 @@
-"""
-Tags to manipulate ttcal objects in templates.
+"""Tags to manipulate ttcal objects in templates.
 """
 from django import template
 
@@ -13,6 +12,7 @@ def surround(ttval, n='1'):
     """
     n = int(n, 10)
     cur = -n
+
     while cur < n:
         yield ttval + cur
         cur += 1
@@ -25,6 +25,7 @@ def chop_at_now(ttlist):
     ttlist = list(ttlist)
     if not ttlist:
         return []
+
     first = ttlist[0]
     now = first.__class__()
     return [ttval for ttval in ttlist if ttval <= now]
@@ -35,6 +36,7 @@ def previous(ttval, n='1'):
     """Return the previous `n` objects.
     """
     cur = ttval
+
     for _i in range(int(n, 10)):
         cur -= 1
         yield cur

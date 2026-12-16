@@ -1,5 +1,4 @@
-"""
-Month operations.
+"""Month operations.
 """
 from __future__ import annotations
 from typing import Optional, List, Tuple, Union, Iterator, Any, ClassVar, TYPE_CHECKING
@@ -20,8 +19,19 @@ class Month:  # pylint:disable=too-many-public-methods
     """
 
     month_name: ClassVar[List[str]] = [
-        '', 'Januar', 'Februar', 'Mars', 'April', 'Mai', 'Juni', 'Juli',
-        'August', 'September', 'Oktober', 'November', 'Desember'
+        '',
+        'Januar',
+        'Februar',
+        'Mars',
+        'April',
+        'Mai',
+        'Juni',
+        'Juli',
+        'August',
+        'September',
+        'Oktober',
+        'November',
+        'Desember',
     ]
     year: Optional[int] = None
     month: Optional[int] = None
@@ -67,17 +77,24 @@ class Month:  # pylint:disable=too-many-public-methods
         mnth_matcher = re.compile(
             r"""
             (?P<year>\d{4})-?(?P<month>\d{1,2})
-            """, re.VERBOSE)
+            """,
+            re.VERBOSE,
+        )
         m = mnth_matcher.match(txt)
         if not m:
             msg = f"Ugyldig format, må være åååå-mm, ikke {txt!r}."
             raise ValueError(msg)
+
         mnth_groups = m.groupdict()
 
         return cls(int(mnth_groups["year"]), int(mnth_groups["month"]))
 
-    def __init__(self, year: Optional[int] = None, month: Optional[int] = None,
-                 date: Optional[datetime.date] = None) -> None:
+    def __init__(
+        self,
+        year: Optional[int] = None,
+        month: Optional[int] = None,
+        date: Optional[datetime.date] = None,
+    ) -> None:
         """Initialize a Month object.
 
            Args:
@@ -127,6 +144,7 @@ class Month:  # pylint:disable=too-many-public-methods
         """
         if daynum is None:  # pragma: nocover
             return self  # for when django tries to do value = value() *sigh*
+
         return Day(self.year, self.month, daynum)
 
     def __reduce__(self) -> Tuple[type, Tuple[int, int]]:
@@ -188,9 +206,11 @@ class Month:  # pylint:disable=too-many-public-methods
         """
         if isinstance(other, int):
             return self.month < other
+
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) < 0
 
     def __le__(self, other: Any) -> bool:
@@ -199,9 +219,11 @@ class Month:  # pylint:disable=too-many-public-methods
         """
         if isinstance(other, int):
             return self.month <= other
+
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) <= 0
 
     def __eq__(self, other: Any) -> bool:
@@ -210,9 +232,11 @@ class Month:  # pylint:disable=too-many-public-methods
         """
         if isinstance(other, int):
             return self.month == other
+
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) == 0
 
     def __ne__(self, other: Any) -> bool:
@@ -226,9 +250,11 @@ class Month:  # pylint:disable=too-many-public-methods
         """
         if isinstance(other, int):
             return self.month > other
+
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) > 0
 
     def __ge__(self, other: Any) -> bool:
@@ -237,9 +263,11 @@ class Month:  # pylint:disable=too-many-public-methods
         """
         if isinstance(other, int):
             return self.month >= other
+
         othr = rangetuple(other)
         if othr is other:
             return False
+
         return rangecmp(self.rangetuple(), othr) >= 0
 
     def numdays(self) -> int:  # for use in template
@@ -272,10 +300,11 @@ class Month:  # pylint:disable=too-many-public-methods
             first, last = min(self, n), max(self, n)
             ydiff = last.year - first.year
             mdiff = last.month - first.month
-            res = 12*ydiff + mdiff
+            res = 12 * ydiff + mdiff
             if self > n:
                 return res
             return -res
+
         return self + (-n)
 
     # rsub doesn't make sense
@@ -296,6 +325,7 @@ class Month:  # pylint:disable=too-many-public-methods
     def dayiter(self) -> Iterator[Day]:
         """Iterator over days in each week of month.
         """
+
         for wk in iter(self.weeks):
             yield from wk
 
@@ -303,10 +333,12 @@ class Month:  # pylint:disable=too-many-public-methods
         """Return a list of days (`class`:ttcal.Day) in this month.
         """
         res: List[Day] = []
+
         for wk in iter(self.weeks):
             for day in wk:
                 if day.month == self.month:
                     res.append(day)  # yield day
+
         return res
 
     def idtag(self) -> str:
@@ -322,6 +354,7 @@ class Month:  # pylint:disable=too-many-public-methods
         n = calendar.mdays[self.month]
         if self.month == 2 and calendar.isleap(self.year):
             n += 1
+
         return n
 
     def prev(self) -> Month:
@@ -362,10 +395,12 @@ class Month:  # pylint:disable=too-many-public-methods
     def __getitem__(self, day: Day) -> Day:
         """Get a specific day from the month by index.
         """
+
         for wk in self.weeks:
             for d in wk:
                 if d.compare(day) == 'day':
                     return d
+
         raise KeyError
 
     def mark(self, d: Day, value: str = 'mark', method: str = 'replace') -> None:
@@ -382,13 +417,13 @@ class Month:  # pylint:disable=too-many-public-methods
                     day.mark = value
             else:  # pragma: nocover
                 pass
-
         except KeyError:  # pragma:nocover
             pass
 
     def marked_days(self) -> Iterator[Day]:
         """Yield all days with marks.
         """
+
         for wk in self.weeks:
             for d in wk:
                 if hasattr(d, 'mark'):
@@ -400,6 +435,7 @@ class Month:  # pylint:disable=too-many-public-methods
            Internal method that maps format characters to their corresponding
            values for custom month formatting.
         """
+
         # http://blog.tkbe.org/archive/date-filter-cheat-sheet/
         for ch in fmtchars:
             if ch == 'y':
@@ -428,6 +464,7 @@ class Month:  # pylint:disable=too-many-public-methods
         """
         if fmt is None:
             fmt = "F, Y"
+
         tmp = list(self._format(list(fmt)))
         return ''.join(tmp)
 
@@ -442,8 +479,7 @@ class Month:  # pylint:disable=too-many-public-methods
         """Return a tuple of datetimes that is convenient for sql
            `between` queries.
         """
-        return (self.first.datetime(),
-                (self.last + 1).datetime() - datetime.timedelta(seconds=1))
+        return (self.first.datetime(), (self.last + 1).datetime() - datetime.timedelta(seconds=1))
 
     @property
     def middle(self) -> Day:
