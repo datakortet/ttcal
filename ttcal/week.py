@@ -114,7 +114,7 @@ class Week:
     def datetuple(self) -> Tuple[int, int, int]:
         """First day of this week.
         """
-        return self.year, self.month, self.first.day
+        return self.first.datetuple()
 
     def __str__(self) -> str:
         """Return string representation of the week.

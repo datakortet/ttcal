@@ -95,6 +95,22 @@ def test_datetuple(week):
     assert week[0].datetuple() == (2012, 1, 23)
 
 
+def test_datetuple_across_iso_year():
+    """Week 1 can start in the previous calendar year.
+    """
+    week = ttcal.Week.weeknum(1, 2025)
+    assert week.idtag() == 'w20251'
+    assert week.datetuple() == (2024, 12, 30)
+
+
+def test_datetuple_across_month():
+    """The first week in February can start in January.
+    """
+    week = ttcal.Month(2023, 2).weeks[0]
+    assert week.month == 2
+    assert week.datetuple() == (2023, 1, 30)
+
+
 def test_str(week):
     assert str(week[0]) == 'Uke 4 (2012)'
     assert str(week[2]) == 'Uke 52 (2012)'
